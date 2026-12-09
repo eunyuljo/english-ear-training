@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AWS 영어 귀트기</title>
+<meta name="claude:search" content="AWS 강의 영어를 알아듣기 위한 듣기 연습 앱. 기초, 실전, 심화 수업 열네 개를 듣고 문제 풀기, 대본 읽기, 받아쓰기, 따라 말하기를 한다. 비슷한 소리 구별과 틀린 문장 복습도 있다. 난이도마다 색이 다른 카세트 라벨 같은 플레이어에 음성 파형이 보인다. English listening practice, dictation, shadowing, minimal pairs.">
+<style>
+/* VOICE everyday study tool
+   IDEA a language-lab cassette set: one label colour per level, printed waveform, transport keys
+   PICTURE the real waveform of the sentence being played
+   COLOUR yellow, coral, blue and green labels, ink, white paper
+   TYPE IBM Plex Sans KR
+   LAYOUT title and modes, coloured player, then the current step in one column */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap');
+:root{color-scheme:light dark;--lab:#ffcf33;--bg:light-dark(#fff,#17150f);--ink:light-dark(#1b1912,#f5f0e0);--mute:light-dark(#655f4e,#b5ad97);--line:light-dark(#d9d3c0,#454033);--soft:light-dark(#f6f2e4,#25221a);--ok:light-dark(#176b3a,#7fd6a0);--no:light-dark(#b3261e,#ff9d92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #d8321f;outline-offset:2px}
+.w{max-width:760px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+h1{font-size:32px;line-height:1.1;margin:20px 0 10px;letter-spacing:-.02em}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#modes button{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 4px}
+#modes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#pick{width:100%;min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:6px 10px;margin-bottom:12px;font-weight:500}
+</style>
+<header class="w"><h1>AWS 영어 귀트기</h1><nav id="modes" aria-label="연습 종류"></nav><select id="pick" aria-label="수업 고르기"></select></header>
+<style>
+#deck{background:var(--lab);color:#1b1912;padding:16px 0}
+#top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#top b{font-size:20px;line-height:1.3}#top span{font-size:14px;flex:none;max-width:60%}
+#wave{display:flex;align-items:center;gap:2px;height:100px;margin:8px 0 12px}
+#wave i{flex:1;background:#1b1912;border-radius:2px;min-height:3px;opacity:.3}#wave i.on{opacity:1}
+#keys,#spd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#spd{gap:6px;margin-left:auto}
+#keys button{border:2px solid #1b1912;background:none;border-radius:6px;padding:6px 10px;font-weight:500;color:#1b1912}
+#keys #play{background:#1b1912;color:#fff;min-width:108px;font-weight:700}
+#keys [aria-pressed=true]{background:#fff}
+@media(max-width:560px){#wave{height:76px}#spd{margin-left:0}}
+</style>
+<section id="deck" aria-label="플레이어"><div class="w">
+<div id="top"><b id="name"></b><span id="pos" role="status"></span></div><div id="wave" aria-hidden="true"></div>
+<div id="keys"><button id="prev" aria-label="이전 문장">이전</button><button id="play">재생</button><button id="next" aria-label="다음 문장">다음</button>
+<div id="spd" role="group" aria-label="속도"><button data-r="0.7">0.7배</button><button data-r="0.85">0.85배</button><button data-r="1">1배</button><button data-r="1.2">1.2배</button></div></div>
+</div></section>
+<style>
+main{padding-top:20px}
+#steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:-20px 0 20px;border-bottom:1px solid var(--line)}
+#steps button{border:0;background:none;padding:10px 2px;font-size:14px;color:var(--mute);border-bottom:4px solid transparent}
+#steps button[aria-current]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+h2{font-size:20px;margin:0 0 4px;line-height:1.35}h3{font-size:16px;margin:20px 0 4px}.sub{margin:0 0 16px;color:var(--mute)}
+.en{display:block;font-size:20px;line-height:1.5;font-weight:500;margin:0}.en mark{background:var(--lab);color:#1b1912;padding:0 3px;border-radius:3px}
+.ko{display:block;margin:2px 0 0;color:var(--mute)}.who{display:block;font-size:14px;font-weight:700}
+.tip{background:var(--soft);padding:10px 14px;border-radius:6px;margin:12px 0}
+.kw{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 20px;padding:12px 14px;background:var(--soft);border-radius:6px}.kw dt{font-weight:700}.kw dd{margin:0}
+@media(max-width:420px){.kw{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
+.row{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 8px}.row.now{background:var(--soft)}
+.opt{display:block;width:100%;text-align:start;border:1px solid var(--line);border-radius:6px;background:none;padding:10px 14px;margin:8px 0}
+.opt.ok{border:2px solid var(--ok);color:var(--ok);font-weight:700}.opt.no{border:2px solid var(--no);color:var(--no)}
+#ans{font-size:18px;border:0;border-bottom:3px solid var(--ink);background:var(--soft);padding:6px 10px;width:min(100%,15em);min-height:44px;border-radius:4px 4px 0 0}
+textarea#ans{width:100%;min-height:92px;display:block;resize:vertical}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.act button,.seg button{border:1px solid var(--ink);border-radius:6px;background:none;padding:8px 16px}
+.act .main,.seg [aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.seg{display:flex;gap:8px;margin:0 0 16px}
+.ok{color:var(--ok)}.no{color:var(--no)}.en u{color:var(--no);text-decoration-thickness:2px;text-underline-offset:4px}
+footer{border-top:1px solid var(--line);margin-top:32px;padding:14px 0 32px;font-size:14px;color:var(--mute)}
+</style>
+<main class="w"><nav id="steps" aria-label="학습 단계"></nav><div id="body"></div>
+<footer>음성은 AI로 만든 것이고, 한글 발음은 빠른 영어의 대략적인 느낌이에요. 진도와 복습 목록은 이 기기의 브라우저에만 저장돼요.</footer></main>
+<script src="lessons.js"></script><script src="lessons2.js"></script><script src="peaks.js"></script><script src="peaks2.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),L=window.LESSONS,D=window.DRILLS,K=window.PEAKS,A=new Audio();A.preload='auto';
+const STEPS=['듣기','읽기','받아쓰기','따라하기','다시 듣기'],LV=['기초','실전','심화'],COL=['#ffcf33','#ff9f80','#8ec5ff'];
+const MODES=[['les','수업'],['drill','소리 구별'],['rev','복습']];
+let st={l:0,step:0,i:0,rate:.85,done:{},miss:{},mode:'les',whole:false,best:0};
+try{const o=JSON.parse(localStorage.getItem('aws-ear')||'{}');st={...st,...o}}catch(e){}
+if(!L[st.l])st.l=0;if(!STEPS[st.step])st.step=0;if(!L[st.l].s[st.i])st.i=0;if(!MODES.some(m=>m[0]===st.mode))st.mode='les';
+let src='',picked={},res=null,reveal=false,timer=0,seq=0,gap=false,rv=[],ri=0,dr=null;
+const save=()=>{try{localStorage.setItem('aws-ear',JSON.stringify(st))}catch(e){}};
+const missed=()=>L.flatMap((l,a)=>l.s.map((_,i)=>[a,i]).filter(([,i])=>st.miss[l.id+i]));
+const inL=()=>st.mode==='les',full=()=>inL()&&(st.step===0||st.step===4);
+const at=()=>st.mode==='rev'?rv[ri]||null:[st.l,st.i];
+const les=()=>L[(at()||[0])[0]],idx=()=>(at()||[0,0])[1],sen=()=>les().s[idx()],mk=()=>les().id+idx();
+const qs=l=>l.qs||[{q:l.q,opts:l.opts,a:l.a}];
+const plain=s=>s.replace(/[\[\]]/g,''),key=s=>/\[(.+?)\]/.exec(s)[1],marked=s=>s.replace('[','<mark>').replace(']','</mark>');
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/-/g,' ').replace(/\bgonna\b/g,'going to').replace(/\bwanna\b/g,'want to').replace(/\bit is\b/g,"it's").replace(/\b(is|has|would) not\b/g,"$1n't").replace(/\b15\b/g,'fifteen').replace(/[^a-z0-9' ]/g,'').replace(/\s+/g,' ').trim();
+function newDrill(){const o=D.map((_,j)=>j);for(let j=o.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[o[j],o[k]]=[o[k],o[j]]}
+  dr={q:o.map(n=>({n,c:Math.random()<.5?'a':'b'})),i:0,ok:0,pick:null,play:null,end:false}}
+const dq=()=>dr.q[dr.i],dkey=()=>'d'+(dq().n+1)+(dr.play||dq().c);
+const name=()=>st.mode==='drill'?dkey():les().id+'-'+(full()?'full':idx()+1),url=()=>'audio/'+name()+'.mp3';
+const ready=()=>st.mode==='les'||(st.mode==='rev'?!!at():!dr.end);
+function bars(){let v=[];if(ready()){if(st.mode==='drill')v=K[dkey()][0].p;else{const p=K[les().id];v=full()?p.flatMap(x=>x.p.filter((_,j)=>j%8===0)):p[idx()].p}}
+  $('wave').innerHTML=v.map(h=>`<i style="height:${Math.max(4,h)}%"></i>`).join('')}
+function paint(){const b=$('wave').children,f=A.duration&&ready()&&src===url()?A.currentTime/A.duration:0;
+  for(let j=0;j<b.length;j++)b[j].className=f>0&&j/b.length<f?'on':''}
+function label(){$('play').textContent=gap?'따라 말하세요':A.paused?'재생':'멈춤'}
+function stop(){clearTimeout(timer);gap=false;seq++;A.pause();label()}
+function play(restart){if(!ready())return;clearTimeout(timer);gap=false;const u=url();
+  if(src!==u){src=u;A.src=u}else if(restart||A.ended)A.currentTime=0;
+  A.defaultPlaybackRate=A.playbackRate=st.rate;A.preservesPitch=true;
+  const n=++seq;A.play().then(label).catch(e=>{if(n===seq&&e.name!=='AbortError'){src='';label();$('pos').textContent='재생이 안 됐어요. 다시 눌러 주세요.'}})}
+A.addEventListener('timeupdate',paint);A.addEventListener('pause',label);A.addEventListener('play',label);
+A.addEventListener('ended',()=>{paint();if(inL()&&st.step===3){gap=true;label();timer=setTimeout(()=>play(true),K[les().id][st.i].d/st.rate*1300+600)}else label()});
+const clear=()=>{res=null;reveal=false};
+function go(i){stop();if(st.mode==='rev')ri=i;else st.i=i;clear();save();draw()}
+function step(n){stop();st.step=n;st.i=0;picked={};clear();save();draw();scrollTo(0,0)}
+function mode(m){stop();st.mode=m;clear();if(m==='rev'){rv=missed();ri=0}if(m==='drill')newDrill();save();draw();scrollTo(0,0)}
+function diff(t,u){const a=plain(t).split(/\s+/),x=a.map(norm),y=norm(u).split(' '),m=x.length,n=y.length,T=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  const X=x.flatMap((w,j)=>w.split(' ').map(z=>[z,j])),M=X.length;for(let i=T.length;i<=M;i++)T.push(Array(n+1).fill(0));
+  for(let i=M-1;i>=0;i--)for(let j=n-1;j>=0;j--)T[i][j]=X[i][0]===y[j]?1+T[i+1][j+1]:Math.max(T[i+1][j],T[i][j+1]);
+  const bad=new Set();let i=0,j=0;while(i<M){if(j<n&&X[i][0]===y[j]){i++;j++}else if(j<n&&T[i][j+1]>=T[i+1][j])j++;else bad.add(X[i++][1])}
+  return{pct:Math.round(T[0][0]/Math.max(M,n)*100),html:a.map((w,k)=>bad.has(k)?`<u>${esc(w)}</u>`:esc(w)).join(' ')}}
+const nx=(t,s)=>`<button class="main" data-s="${s}">${t}</button>`;
+const who=s=>s.who?`<span class="who">${s.who}</span>`:'';
+const keep=()=>`<button id="keep">${st.miss[mk()]?'복습에서 빼기':'복습에 넣기'}</button>`;
+function dict(n,i,end){const s=sen(),[a,b]=s.en.split(/\[.+?\]/),c=key(s.en).split(' ').length,at='autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"',fin=res&&res.ok||reveal;
+  let h=`<h2>${st.whole?'문장 전체를 받아쓰세요':'빈칸에 들리는 대로 쓰세요'}</h2><p class="sub">${st.whole?'들린 단어만 써도 돼요. 놓친 단어를 표시해 드려요.':c+'단어예요. '+s.ko}</p><div class="seg" role="group" aria-label="받아쓰기 방식"><button data-w="0" aria-pressed="${!st.whole}">빈칸</button><button data-w="1" aria-pressed="${st.whole}">문장 전체</button></div><form id="f">${who(s)}`+
+  (st.whole?`<textarea id="ans" aria-label="들은 문장" ${at}></textarea>`:`<p class="en">${a}<input id="ans" aria-label="빈칸 ${c}단어" ${at}>${b}</p>`)+
+  `<div class="act"><button class="main">확인</button><button type="button" id="show">정답 보기</button></div></form><div role="status">`;
+  if(res)h+=res.ok?`<p class="ok"><b>${st.whole?res.pct+'% 들었어요. 통과!':'맞았어요.'}</b></p>`:`<p class="no"><b>${st.whole?res.pct+'% 들었어요. 밑줄 친 단어를 놓쳤어요.':'아직이에요. 0.7배로 다시 들어 보세요.'}</b></p>`;
+  if(st.whole&&res)h+=`<p class="en">${res.html}</p>`;else if(fin)h+=`<p class="en">${marked(s.en)}</p>`;
+  if(fin)h+=`<p class="ko">${s.ko}</p><p class="tip">${s.tip}</p>`;
+  return h+'</div>'+(fin||st.whole&&res?`<div class="act">${i<n-1?`<button class="main" data-i="${i+1}">다음 문장</button>`:end}</div>`:'')}
+function lesson(){const l=les(),s=sen(),n=l.s.length,last=st.i===n-1;
+  if(st.step===0){const Q=qs(l),done=Object.keys(picked).length===Q.length,ok=Q.filter((q,j)=>picked[j]===q.a).length;
+    return`<h2>글자 없이 먼저 들어 보세요</h2><p class="sub">안 들려도 괜찮아요. 아는 단어 하나만 건져도 충분해요.</p>`+Q.map((q,j)=>`<h3>${q.q}</h3>`+q.opts.map((o,k)=>`<button class="opt ${picked[j]===undefined?'':k===q.a?'ok':k===picked[j]?'no':''}" data-o="${k}" data-q="${j}" ${picked[j]===undefined?'':'disabled style="opacity:1"'}>${o}</button>`).join('')).join('')+
+    (done?`<p role="status">${Q.length}문제 중 ${ok}개 맞았어요.${ok<Q.length?' 대본을 보면 풀려요.':''}</p>`:'')+`<div class="act">${nx('대본 읽기',1)}</div>`}
+  if(st.step===1)return(l.kw?`<h2>먼저 알아둘 표현</h2><dl class="kw">${l.kw.map(k=>`<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join('')}</dl>`:'')+`<h2>문장을 누르면 그 문장만 들려요</h2><p class="sub">색칠한 부분을 특히 잘 들어 보세요.</p>`+
+    l.s.map((x,j)=>`<button class="row ${j===st.i?'now':''}" data-i="${j}">${who(x)}<span class="en">${marked(x.en)}</span><span class="ko">${x.ko}</span></button>${j===st.i?`<p class="tip">${x.tip}</p>`:''}`).join('')+`<div class="act">${nx('받아쓰기',2)}${keep()}</div>`;
+  if(st.step===2)return dict(n,st.i,nx('따라하기',3));
+  if(st.step===3)return`<h2>듣고, 빈 시간에 똑같이 따라 말하세요</h2><p class="sub">멈출 때까지 같은 문장이 반복돼요. 뜻보다 리듬을 흉내 내세요.</p>${who(s)}<p class="en">${marked(s.en)}</p><p class="ko">${s.ko}</p><p class="tip">${s.tip}</p><div class="act">${last?nx('다시 듣기',4):`<button class="main" data-i="${st.i+1}">다음 문장</button>`}${keep()}</div>`;
+  const m=l.s.filter((_,j)=>st.miss[l.id+j]).length;
+  return`<h2>이제 글자 없이 ${l.lv===2?'1배나 1.2배':'1배'}속으로 들어 보세요</h2><p class="sub">처음보다 얼마나 더 들리는지 느껴 보세요.</p>`+(m?`<p>이 수업에서 ${m}문장이 복습 목록에 있어요.</p>`:'')+
+    `<div class="act"><button class="main" id="fin">${st.done[l.id]?'완료했어요 ✓':'이 수업 완료'}</button>${st.l<L.length-1?`<button data-l="${st.l+1}">다음 수업: ${L[st.l+1].title}</button>`:''}${m?'<button data-m="rev">복습하기</button>':''}</div>`}
+function drill(){if(dr.end)return`<h2>${D.length}문제 중 ${dr.ok}개 맞았어요</h2><p class="sub">최고 기록은 ${st.best}개예요. 문제 순서와 정답은 매번 바뀌어요.</p><div class="act"><button class="main" id="again">다시 하기</button></div>`;
+  const q=dq(),d=D[q.n],p=dr.pick;
+  return`<h2>어느 문장이 들렸나요?</h2><p class="sub">한 끗 차이로 뜻이 달라지는 문장들이에요. 재생을 누르세요.</p>`+['a','b'].map(c=>`<button class="opt ${!p?'':c===q.c?'ok':c===p?'no':''}" data-c="${c}"><span class="en">${d[c]}</span></button>`).join('')+
+  (p?`<p role="status"><b class="${p===q.c?'ok':'no'}">${p===q.c?'맞았어요.':'다른 문장이었어요.'}</b> 문장을 누르면 둘을 비교해서 들을 수 있어요.</p><p class="tip">${d.t}</p><div class="act"><button class="main" id="dnext">${dr.i<D.length-1?'다음 문제':'결과 보기'}</button></div>`:'')}
+function draw(){const N=missed().length,m=st.mode,n=inL()?les().s.length:rv.length,i=m==='rev'?ri:st.i;
+  $('modes').innerHTML=MODES.map(x=>`<button data-m="${x[0]}" aria-pressed="${x[0]===m}">${x[1]}${x[0]==='rev'&&N?' '+N:''}</button>`).join('');
+  $('pick').hidden=$('steps').hidden=!inL();
+  $('pick').innerHTML=LV.map((g,v)=>`<optgroup label="${g}">${L.map((x,j)=>(x.lv||0)===v?`<option value="${j}" ${j===st.l?'selected':''}>${g} · ${x.title}${st.done[x.id]?' ✓':''}</option>`:'').join('')}</optgroup>`).join('');
+  document.documentElement.style.setProperty('--lab',m==='drill'?'#a9d977':COL[les().lv||0]);
+  $('steps').innerHTML=STEPS.map((x,j)=>`<button data-s="${j}" ${j===st.step?'aria-current="step"':''}>${x}</button>`).join('');
+  $('deck').hidden=!ready();
+  if(ready()){$('name').textContent=m==='drill'?'소리 구별':inL()?les().sub:'복습: '+les().title;
+    $('pos').textContent=m==='drill'?(dr.i+1)+' / '+D.length+' 문제':full()?'전체 '+n+'문장':(i+1)+' / '+n+' 문장'}
+  $('prev').hidden=$('next').hidden=full()||m==='drill';$('prev').disabled=!i;$('next').disabled=i>=n-1;
+  document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===st.rate));
+  bars();label();
+  $('body').innerHTML=m==='drill'?drill():inL()?lesson():at()?dict(n,ri,'<button class="main" data-m="rev">복습 마치기</button>'):
+    `<h2>복습할 문장이 없어요</h2><p class="sub">받아쓰기에서 틀리거나 '복습에 넣기'를 누른 문장이 여기 모여요. 정답을 안 보고 맞히면 목록에서 빠져요.</p><div class="act"><button class="main" data-m="les">수업으로 가기</button></div>`;
+  paint()}
+$('pick').addEventListener('change',e=>{st.l=+e.target.value;step(0)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset,i=st.mode==='rev'?ri:st.i;
+  if(d.l){st.l=+d.l;step(0)}
+  else if(d.m)mode(d.m);
+  else if(d.s)step(+d.s);
+  else if(d.i){go(+d.i);play(true)}
+  else if(d.o){picked[d.q]=+d.o;draw()}
+  else if(d.w){st.whole=d.w==='1';clear();save();draw()}
+  else if(d.c){if(dr.pick){dr.play=d.c;bars();play(true)}else{dr.pick=d.c;if(d.c===dq().c)dr.ok++;draw()}}
+  else if(d.r){st.rate=+d.r;A.playbackRate=st.rate;save();document.querySelectorAll('[data-r]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(b.id==='play'){if(gap||!A.paused)stop();else play()}
+  else if(b.id==='prev'){go(i-1);play(true)}
+  else if(b.id==='next'){go(i+1);play(true)}
+  else if(b.id==='show'){reveal=true;res=null;st.miss[mk()]=1;save();draw()}
+  else if(b.id==='keep'){if(st.miss[mk()])delete st.miss[mk()];else st.miss[mk()]=1;save();draw()}
+  else if(b.id==='dnext'){stop();dr.pick=dr.play=null;if(dr.i<D.length-1){dr.i++;draw();play(true)}else{dr.end=true;st.best=Math.max(st.best,dr.ok);save();draw()}}
+  else if(b.id==='again'){newDrill();draw()}
+  else if(b.id==='fin'){st.done[les().id]=1;save();draw()}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('ans').value;if(!v.trim())return;const s=sen();
+  if(st.whole){res=diff(s.en,v);res.ok=res.pct>=85}else res={ok:norm(v)===norm(key(s.en))};
+  if(!res.ok)st.miss[mk()]=1;else if(!reveal)delete st.miss[mk()];
+  save();draw();$('ans').value=v});
+if(st.mode==='rev')rv=missed();if(st.mode==='drill')newDrill();
+draw();
+}
+</script></body></html>

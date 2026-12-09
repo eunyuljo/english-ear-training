@@ -1,0 +1,5 @@
+# 1.12.40 is pinned on purpose: newer releases need a separate lexicon file for kokoro-en-v0_19.
+sherpa-onnx==1.12.40
+sherpa-onnx-core==1.12.40
+soundfile
+numpy
