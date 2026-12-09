@@ -1,8 +1,9 @@
 """Generate every MP3 and waveform file the app uses from docs/lessons*.js.
 
 Usage (from the repo root):
-    python scripts/generate_audio.py            # all lessons and drills
-    python scripts/generate_audio.py --check    # also transcribe with Whisper and print mismatches
+    python scripts/generate_audio.py                    # all lessons and drills
+    python scripts/generate_audio.py --only s3,ec2      # specific lesson IDs (or 'drills')
+    python scripts/generate_audio.py --check            # also transcribe with Whisper and print mismatches
 """
 import argparse, json, re, subprocess
 from pathlib import Path
@@ -23,11 +24,28 @@ def load():
     drills = json.loads(p2[:p2.rindex("]") + 1])
     return base, more, drills
 
+def load_peaks(path):
+    if not path.exists(): return {}
+    raw = path.read_text()
+    return json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
+
 def words(x):
     return re.sub(r"[^a-z0-9 ]", "", x.lower().replace("-", " ")).split()
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--check", action="store_true"); args = ap.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--only", help="comma-separated lesson IDs or 'drills' to regenerate only selected items")
+    args = ap.parse_args()
+    only = set(x.strip() for x in args.only.split(",") if x.strip()) if args.only else None
+
+    base, more, drills = load()
+    if only:
+        valid = {l["id"] for l in base + more} | {"drills"}
+        unknown = only - valid
+        if unknown:
+            raise SystemExit(f"Unknown --only target(s): {', '.join(sorted(unknown))}")
+
     k = str(KOKORO) + "/"
     tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(
         kokoro=so.OfflineTtsKokoroModelConfig(model=k + "model.onnx", voices=k + "voices.bin",
@@ -61,6 +79,7 @@ def main():
 
     def lessons(L, peaks, default_voice):
         for n, l in enumerate(L):
+            if only and l["id"] not in only: continue
             peaks[l["id"]] = []; full = []
             lv = l.get("lv", 0); speed = [1.0, 1.05, 1.12][lv]; gap = .45 if lv == 0 else .35
             for i, s in enumerate(l["s"]):
@@ -70,12 +89,13 @@ def main():
                 peaks[l["id"]].append(p); full += [a, np.zeros(int(gap * sr), np.float32)]
             save(np.concatenate(full), sr, l["id"] + "-full"); print("done", l["id"])
 
-    base, more, drills = load()
-    P1, P2 = {}, {}
+    P1 = load_peaks(DOCS / "peaks.js") if only else {}
+    P2 = load_peaks(DOCS / "peaks2.js") if only else {}
     lessons(base, P1, lambda n: [1, 6][n % 2])
     lessons(more, P2, lambda n: 1)
-    for i, d in enumerate(drills):
-        for c in "ab": P2[f"d{i+1}{c}"] = [make(d[c], [1, 6, 3, 9][i % 4], f"d{i+1}{c}", 1.0)[2]]
+    if not only or "drills" in only:
+        for i, d in enumerate(drills):
+            for c in "ab": P2[f"d{i+1}{c}"] = [make(d[c], [1, 6, 3, 9][i % 4], f"d{i+1}{c}", 1.0)[2]]
     (DOCS / "peaks.js").write_text("window.PEAKS=" + json.dumps(P1, separators=(",", ":")) + ";")
     (DOCS / "peaks2.js").write_text("Object.assign(window.PEAKS," + json.dumps(P2, separators=(",", ":")) + ");")
 
