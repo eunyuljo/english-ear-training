@@ -21,18 +21,20 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;mi
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:32px;line-height:1.1;margin:20px 0 10px;letter-spacing:-.02em}
+#theme{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 10px;font-size:14px;color:var(--mute);flex:none}
 #modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
 #modes button{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 4px}
 #modes [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
 #pick{width:100%;min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--soft);padding:6px 10px;margin-bottom:12px;font-weight:500}
 </style>
-<header class="w"><h1>AWS 영어 귀트기</h1><nav id="modes" aria-label="연습 종류"></nav><select id="pick" aria-label="수업 고르기"></select></header>
+<header class="w"><div class="hdr"><h1>AWS 영어 귀트기</h1><button id="theme" aria-label="테마 전환"></button></div><nav id="modes" aria-label="연습 종류"></nav><select id="pick" aria-label="수업 고르기"></select></header>
 <style>
 #deck{background:var(--lab);color:#1b1912;padding:16px 0}
 #top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 #top b{font-size:20px;line-height:1.3}#top span{font-size:14px;flex:none;max-width:60%}
-#wave{display:flex;align-items:center;gap:2px;height:100px;margin:8px 0 12px}
+#wave{display:flex;align-items:center;gap:2px;height:100px;margin:8px 0 12px;cursor:pointer}
 #wave i{flex:1;background:#1b1912;border-radius:2px;min-height:3px;opacity:.3}#wave i.on{opacity:1}
 #keys,#spd{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#spd{gap:6px;margin-left:auto}
 #keys button{border:2px solid #1b1912;background:none;border-radius:6px;padding:6px 10px;font-weight:500;color:#1b1912}
@@ -66,18 +68,24 @@ textarea#ans{width:100%;min-height:92px;display:block;resize:vertical}
 .seg{display:flex;gap:8px;margin:0 0 16px}
 .ok{color:var(--ok)}.no{color:var(--no)}.en u{color:var(--no);text-decoration-thickness:2px;text-underline-offset:4px}
 footer{border-top:1px solid var(--line);margin-top:32px;padding:14px 0 32px;font-size:14px;color:var(--mute)}
+.ft-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.ft-act button{border:1px solid var(--line);background:none;border-radius:6px;padding:4px 10px;min-height:36px;font-size:13px}
 </style>
 <main class="w"><nav id="steps" aria-label="학습 단계"></nav><div id="body"></div>
-<footer>음성은 AI로 만든 것이고, 한글 발음은 빠른 영어의 대략적인 느낌이에요. 진도와 복습 목록은 이 기기의 브라우저에만 저장돼요.</footer></main>
+<footer>음성은 AI로 만든 것이고, 한글 발음은 빠른 영어의 대략적인 느낌이에요. 진도와 복습 목록은 이 기기의 브라우저에만 저장돼요. 단축키: Space(재생/멈춤), ←/→(이전/다음), R(처음부터).<div class="ft-act"><button id="exp">진도 백업</button><button id="impBtn">진도 복원</button><input id="imp" type="file" accept="application/json" hidden><span id="ioMsg" role="status"></span></div></footer></main>
 <script src="lessons.js"></script><script src="lessons2.js"></script><script src="peaks.js"></script><script src="peaks2.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),L=window.LESSONS,D=window.DRILLS,K=window.PEAKS,A=new Audio();A.preload='auto';
 const STEPS=['듣기','읽기','받아쓰기','따라하기','다시 듣기'],LV=['기초','실전','심화'],COL=['#ffcf33','#ff9f80','#8ec5ff'];
 const MODES=[['les','수업'],['drill','소리 구별'],['rev','복습']];
-let st={l:0,step:0,i:0,rate:.85,done:{},miss:{},mode:'les',whole:false,best:0};
+let st={l:0,step:0,i:0,rate:.85,done:{},miss:{},mode:'les',whole:false,best:0,theme:'auto'};
+const THEMES=[['auto','자동'],['light','라이트'],['dark','다크']];
+function applyTheme(){if(st.theme==='light'||st.theme==='dark')document.documentElement.dataset.theme=st.theme;else delete document.documentElement.dataset.theme;
+  const t=THEMES.find(x=>x[0]===st.theme)||THEMES[0];$('theme').textContent='테마: '+t[1]}
 try{const o=JSON.parse(localStorage.getItem('aws-ear')||'{}');st={...st,...o}}catch(e){}
-if(!L[st.l])st.l=0;if(!STEPS[st.step])st.step=0;if(!L[st.l].s[st.i])st.i=0;if(!MODES.some(m=>m[0]===st.mode))st.mode='les';
+if(!L[st.l])st.l=0;if(!STEPS[st.step])st.step=0;if(!L[st.l].s[st.i])st.i=0;if(!MODES.some(m=>m[0]===st.mode))st.mode='les';if(!THEMES.some(t=>t[0]===st.theme))st.theme='auto';
+applyTheme();
 let src='',picked={},res=null,reveal=false,timer=0,seq=0,gap=false,rv=[],ri=0,dr=null;
 const save=()=>{try{localStorage.setItem('aws-ear',JSON.stringify(st))}catch(e){}};
 const missed=()=>L.flatMap((l,a)=>l.s.map((_,i)=>[a,i]).filter(([,i])=>st.miss[l.id+i]));
@@ -172,7 +180,28 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
   else if(b.id==='keep'){if(st.miss[mk()])delete st.miss[mk()];else st.miss[mk()]=1;save();draw()}
   else if(b.id==='dnext'){stop();dr.pick=dr.play=null;if(dr.i<D.length-1){dr.i++;draw();play(true)}else{dr.end=true;st.best=Math.max(st.best,dr.ok);save();draw()}}
   else if(b.id==='again'){newDrill();draw()}
-  else if(b.id==='fin'){st.done[les().id]=1;save();draw()}});
+  else if(b.id==='fin'){st.done[les().id]=1;save();draw()}
+  else if(b.id==='theme'){const idx=THEMES.findIndex(x=>x[0]===st.theme);st.theme=THEMES[(idx+1)%THEMES.length][0];applyTheme();save()}
+  else if(b.id==='exp'){const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='aws-ear-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);$('ioMsg').textContent='백업 파일을 저장했어요.'}
+  else if(b.id==='impBtn'){$('imp').value='';$('imp').click()}});
+$('imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{const o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;
+    stop();st={l:0,step:0,i:0,rate:.85,done:{},miss:{},mode:'les',whole:false,best:0,theme:'auto',...o};
+    if(!L[st.l])st.l=0;if(!STEPS[st.step])st.step=0;if(!L[st.l].s[st.i])st.i=0;if(!MODES.some(m=>m[0]===st.mode))st.mode='les';if(!THEMES.some(x=>x[0]===st.theme))st.theme='auto';
+    if(st.mode==='rev'){rv=missed();ri=0}if(st.mode==='drill')newDrill();
+    applyTheme();save();draw();$('ioMsg').textContent='진도를 복원했어요.'}).catch(()=>{$('ioMsg').textContent='올바른 백업 파일이 아니에요.'})});
+$('wave').addEventListener('click',e=>{if(!ready())return;const r=$('wave').getBoundingClientRect();if(!r.width)return;
+  const f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),u=url();
+  const seek=()=>{if(A.duration){A.currentTime=f*A.duration;paint()}};
+  if(src!==u){src=u;A.src=u;A.addEventListener('loadedmetadata',()=>{seek();play()},{once:true});A.load()}
+  else if(A.duration){seek();if(A.paused)play()}else play()});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;
+  if(e.code==='Space'&&tag!=='BUTTON'){e.preventDefault();$('play').click()}
+  else if(e.key==='ArrowLeft'&&!$('prev').hidden&&!$('prev').disabled){e.preventDefault();$('prev').click()}
+  else if(e.key==='ArrowRight'&&!$('next').hidden&&!$('next').disabled){e.preventDefault();$('next').click()}
+  else if((e.key==='r'||e.key==='R')&&ready()){e.preventDefault();play(true)}});
 document.addEventListener('submit',e=>{e.preventDefault();const v=$('ans').value;if(!v.trim())return;const s=sen();
   if(st.whole){res=diff(s.en,v);res.ok=res.pct>=85}else res={ok:norm(v)===norm(key(s.en))};
   if(!res.ok)st.miss[mk()]=1;else if(!reveal)delete st.miss[mk()];
